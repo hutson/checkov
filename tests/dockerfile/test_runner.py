@@ -110,6 +110,53 @@ class TestRunnerValid(unittest.TestCase):
         record_graph = next(check for check in report.passed_checks if check.check_id == "CKV2_DOCKER_1")
         assert record_graph.file_abs_path.endswith("tests/dockerfile/resources/expose_port/pass/Dockerfile")
 
+    def test_runner_containerfile_failing_check(self):
+        current_dir = os.path.dirname(os.path.realpath(__file__))
+        valid_dir_path = current_dir + "/resources/containerfile/fail"
+        runner = Runner(db_connector=self.db_connector())
+        report = runner.run(root_folder=valid_dir_path, external_checks_dir=None,
+                            runner_filter=RunnerFilter(framework='all',checks=['CKV_DOCKER_1']))
+        self.assertEqual(len(report.failed_checks), 1)
+        self.assertEqual(report.parsing_errors, [])
+        self.assertEqual(report.passed_checks, [])
+        self.assertEqual(report.skipped_checks, [])
+        failed_record = report.failed_checks[0]
+        self.assertEqual(failed_record.check_id, "CKV_DOCKER_1")
+        self.assertTrue(failed_record.file_abs_path.endswith("Containerfile"))
+
+    def test_runner_containerfile_passing_check(self):
+        current_dir = os.path.dirname(os.path.realpath(__file__))
+        valid_dir_path = current_dir + "/resources/containerfile/pass"
+        runner = Runner(db_connector=self.db_connector())
+        report = runner.run(root_folder=valid_dir_path, external_checks_dir=None,
+                            runner_filter=RunnerFilter(framework=["all"],checks=["CKV_DOCKER_1", "CKV2_DOCKER_1"]))
+        self.assertEqual(len(report.passed_checks), 2)
+        self.assertEqual(report.parsing_errors, [])
+        self.assertEqual(report.failed_checks, [])
+        self.assertEqual(report.skipped_checks, [])
+
+        record_python = next(check for check in report.passed_checks if check.check_id == "CKV_DOCKER_1")
+        assert record_python.file_abs_path.endswith("tests/dockerfile/resources/containerfile/pass/Containerfile")
+        record_graph = next(check for check in report.passed_checks if check.check_id == "CKV2_DOCKER_1")
+        assert record_graph.file_abs_path.endswith("tests/dockerfile/resources/containerfile/pass/Containerfile")
+
+    def test_runner_containerfile_failing_check_with_file_path(self):
+        current_dir = os.path.dirname(os.path.realpath(__file__))
+        valid_file_path = current_dir + "/resources/containerfile/fail/Containerfile"
+        runner = Runner(db_connector=self.db_connector())
+        report = runner.run(
+            files=[valid_file_path],
+            external_checks_dir=None,
+            runner_filter=RunnerFilter(framework="all", checks=["CKV_DOCKER_1"]),
+        )
+        self.assertEqual(len(report.failed_checks), 1)
+        self.assertEqual(report.parsing_errors, [])
+        self.assertEqual(report.passed_checks, [])
+        self.assertEqual(report.skipped_checks, [])
+        failed_record = report.failed_checks[0]
+        self.assertEqual(failed_record.check_id, "CKV_DOCKER_1")
+        self.assertTrue(failed_record.file_abs_path.endswith("Containerfile"))
+
     def test_runner_skip_check(self):
         #  given
         valid_dir_path = Path(__file__).parent / "resources/expose_port/skip"

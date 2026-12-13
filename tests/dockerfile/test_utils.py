@@ -1,6 +1,7 @@
 from operator import itemgetter
 from pathlib import Path
 
+from checkov.common.models.consts import SUPPORTED_FILES
 from checkov.common.util.dockerfile import is_dockerfile
 from checkov.dockerfile.graph_builder.graph_components.resource_types import ResourceType
 from checkov.dockerfile.utils import get_files_definitions, build_definitions_context
@@ -12,6 +13,11 @@ VALID_DOCKERFILE_NAMES = [
     "Dockerfile.Product1",
     "dev.Dockerfile",
     "team1.product.dockerfile",
+    "Containerfile",
+    "containerfile",
+    "Containerfile.prod",
+    "prod.Containerfile",
+    "Containerfile.dev",
 ]
 INVALID_DOCKERFILE_NAMES = [
     "package.json",
@@ -25,6 +31,12 @@ INVALID_DOCKERFILE_NAMES = [
     "Dockerfile.env.dockerignore",
     "Dockerfile.env.Dockerignore",
     "dockerfile.dockerignore",
+    ".containerfile",
+    "containerfile1",
+    "containerfil",
+    "Containerfile.env.containerignore",
+    "containerfile.containerignore",
+    "Containerfile.env.Containerignore",
 ]
 
 
@@ -64,3 +76,7 @@ def test_build_definitions_context():
         ],
         key=itemgetter("id"),
     )
+
+
+def test_supported_files_contains_containerfile():
+    assert "Containerfile" in SUPPORTED_FILES
